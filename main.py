@@ -1,8 +1,31 @@
 import csv
-
-# Empty list for all expenses
+import os
+categories = ["Food", "Transport", "Entertainment", "Shopping", "Other"]
 
 expenses = []
+
+
+
+
+
+if os.path.exists("expenses.csv"):
+    with open("expenses.csv", "r") as file:
+        reader = csv.DictReader(file)
+        for row in reader:
+            expenses.append({
+                "item": row["item"],
+                "amount": float(row["amount"]),
+                "category": row["category"]  
+            })
+
+    print(f"file loaded{len(expenses)} previous expenses. \n")
+
+
+
+
+
+
+
 
 print("Welcome to your Expense Tracker!")
 print("Type 'quit' when you are done.\n")
@@ -14,20 +37,34 @@ while True:
         break
 
     item_amount = float(input("How much did it cost? "))
-    expense = {"item": item_name, "amount": item_amount}
+    print("pick a category")
+    for i, category in enumerate(categories):
+        print(f"  {i + 1}. {category}")
+    while True:
+        choice = input("enter number 1-5: ")
+        if choice.isdigit() and 1<= int(choice) <= len(categories):
+            selected_category = categories[int(choice) - 1] 
+            break
+        print(" invalid choice. pls enter a num between 1 - 5")
+
+    
+
+
+
+    expense = {"item": item_name, "amount": item_amount, "category": selected_category}
     expenses.append(expense)
 
     print(f"✅ '{item_name}' added!\n")
 
 print("\n--- Your Expenses So Far ---")
 for expense in expenses:
-    print(f"  {expense['item']} — ${expense['amount']}")
+    print(f"  {expense['item']} — ${expense['amount']} ({expense['category']})")
 
 total = sum(expense["amount"] for expense in expenses)
 print(f"\n💰 Total spent: ${total:.2f}")
 
 with open("expenses.csv", "w", newline="") as file:
-    writer = csv.DictWriter(file, fieldnames=["item", "amount"])
+    writer = csv.DictWriter(file, fieldnames=["item", "amount", "category"])
     writer.writeheader()
     writer.writerows(expenses)
 

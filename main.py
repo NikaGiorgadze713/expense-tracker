@@ -2,11 +2,8 @@ import csv
 import os
 categories = ["Food", "Transport", "Entertainment", "Shopping", "Other"]
 
+
 expenses = []
-
-
-
-
 
 if os.path.exists("expenses.csv"):
     with open("expenses.csv", "r") as file:
@@ -19,13 +16,6 @@ if os.path.exists("expenses.csv"):
             })
 
     print(f"file loaded{len(expenses)} previous expenses. \n")
-
-
-
-
-
-
-
 
 print("Welcome to your Expense Tracker!")
 print("Type 'quit' when you are done.\n")
@@ -62,6 +52,16 @@ for expense in expenses:
 
 total = sum(expense["amount"] for expense in expenses)
 print(f"\n💰 Total spent: ${total:.2f}")
+
+print("\n spending by category ---")
+category_totals = {}
+
+for expense in expenses:
+    category = expense["category"]
+    category_totals[category] = category_totals.get(category, 0) + expense["amount"]
+
+for category, total in category_totals.items():
+    print(f" {category:<15}  {total:.2f}")
 
 with open("expenses.csv", "w", newline="") as file:
     writer = csv.DictWriter(file, fieldnames=["item", "amount", "category"])
